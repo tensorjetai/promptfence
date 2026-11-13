@@ -1,0 +1,47 @@
+{
+  "name": "promptfence",
+  "version": "1.0.1",
+  "description": "Local PromptFence hooks and repository configuration auditing for AI coding agents and git.",
+  "license": "Apache-2.0",
+  "homepage": "https://promptfence.tensorjetai.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tensorjetai/promptfence.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/tensorjetai/promptfence/issues"
+  },
+  "keywords": [
+    "claude-code",
+    "cursor",
+    "mcp",
+    "pii",
+    "secrets",
+    "dlp",
+    "ai-security"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "promptfence": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "@promptfence/scanner": "workspace:*",
+    "@promptfence/shared": "workspace:*",
+    "esbuild": "0.28.1"
+  }
+}
