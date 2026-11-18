@@ -1,7 +1,8 @@
-import type { FindingType, SerializedTokenMap } from "@promptfence/shared";
+import type { FindingType, SerializedTokenMap, TokenVaultEntry } from "@promptfence/shared";
 import { SECRET_FINDING_TYPES } from "./policy";
 
 const TOKEN_PATTERN = /\[([A-Z0-9_]+_\d+)\]/g;
+const PARSED_TOKEN_PATTERN = /^\[([A-Z0-9_]+)_(\d+)\]$/;
 
 const CATEGORY_BY_TYPE: Partial<Record<FindingType, string>> = {
   email: "EMAIL",
@@ -50,11 +51,62 @@ export class SessionTokenVault {
     return { entries: [...this.entries.values()].map((entry) => ({ ...entry })) };
   }
 
+  hydrate(serialized: SerializedTokenMap): void {
+    if (!serialized || !Array.isArray(serialized.entries)) return;
+
+    for (const entry of serialized.entries) {
+      if (!isValidHydrateEntry(entry) || SECRET_FINDING_TYPES.has(entry.type)) {
+        continue;
+      }
+
+      const parsed = PARSED_TOKEN_PATTERN.exec(entry.token);
+      if (!parsed) continue;
+      const category = CATEGORY_BY_TYPE[entry.type] ?? entry.type.toUpperCase();
+      const parsedCategory = parsed[1];
+      const parsedIndex = Number.parseInt(parsed[2] ?? "", 10);
+      if (!parsedCategory || !Number.isInteger(parsedIndex) || parsedIndex < 1) {
+        continue;
+      }
+
+      const key = `${category}:${normalizeValue(entry.type, entry.value)}`;
+      const existingToken = this.rawToToken.get(key);
+      if (existingToken) {
+        this.bumpCounter(parsedCategory, parsedIndex);
+        continue;
+      }
+
+      const existingValue = this.tokenToValue.get(entry.token);
+      if (
+        existingValue !== undefined &&
+        normalizeValue(entry.type, existingValue) !== normalizeValue(entry.type, entry.value)
+      ) {
+        this.bumpCounter(parsedCategory, parsedIndex);
+        continue;
+      }
+
+      this.rawToToken.set(key, entry.token);
+      this.tokenToValue.set(entry.token, entry.value);
+      this.entries.set(key, { token: entry.token, value: entry.value, type: entry.type });
+      this.bumpCounter(category, parsedIndex);
+      if (parsedCategory !== category) {
+        this.bumpCounter(parsedCategory, parsedIndex);
+      }
+      this.evictOldestIfNeeded();
+    }
+  }
+
   clear(): void {
     this.rawToToken.clear();
     this.tokenToValue.clear();
     this.entries.clear();
     this.counters.clear();
+  }
+
+  private bumpCounter(category: string, index: number): void {
+    const current = this.counters.get(category) ?? 0;
+    if (index > current) {
+      this.counters.set(category, index);
+    }
   }
 
   private evictOldestIfNeeded(): void {
@@ -82,6 +134,17 @@ export function rehydrateText(
   });
 
   return { text: restoredText, replacements };
+}
+
+function isValidHydrateEntry(entry: unknown): entry is TokenVaultEntry {
+  if (!entry || typeof entry !== "object") return false;
+  const candidate = entry as Partial<TokenVaultEntry>;
+  return (
+    typeof candidate.token === "string" &&
+    typeof candidate.value === "string" &&
+    candidate.value.trim().length > 0 &&
+    typeof candidate.type === "string"
+  );
 }
 
 function normalizeValue(type: FindingType, value: string): string {

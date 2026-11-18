@@ -55,6 +55,36 @@ describe("scanText", () => {
     expect(rehydrateText(`${first} ${second} [EMAIL_999]`, vault).text).toBe(`${first} second@example.com [EMAIL_999]`);
   });
 
+  it("hydrates serialized entries, preserves counter highs, and rejects secret types", () => {
+    const fakeSecret = ["sk", "live", "1234567890abcdefghijklmnop"].join("_");
+    const vault = new SessionTokenVault();
+    vault.hydrate({
+      entries: [
+        { token: "[EMAIL_1]", value: "alice@example.com", type: "email" },
+        { token: "[EMAIL_3]", value: "carol@example.com", type: "email" },
+        { token: "[PHONE_2]", value: "415-555-0199", type: "phone" },
+        { token: "[API_KEY_1]", value: fakeSecret, type: "api_key" },
+        { token: "[PASSWORD_1]", value: "CorrectHorseBattery42", type: "password" },
+        { token: "[DATABASE_URL_1]", value: "postgres://user:pass@example.com/db", type: "database_url" }
+      ]
+    });
+
+    expect(vault.restore("[EMAIL_1]")).toBe("alice@example.com");
+    expect(vault.restore("[EMAIL_3]")).toBe("carol@example.com");
+    expect(vault.restore("[PHONE_2]")).toBe("415-555-0199");
+    expect(vault.restore("[API_KEY_1]")).toBeUndefined();
+    expect(vault.restore("[PASSWORD_1]")).toBeUndefined();
+    expect(vault.restore("[DATABASE_URL_1]")).toBeUndefined();
+
+    expect(vault.tokenize("email", "ALICE@EXAMPLE.COM")).toBe("[EMAIL_1]");
+    expect(vault.tokenize("email", "dave@example.com")).toBe("[EMAIL_4]");
+    expect(vault.tokenize("phone", "(415) 555-0199")).toBe("[PHONE_2]");
+    expect(vault.tokenize("phone", "415-555-0100")).toBe("[PHONE_3]");
+    expect(vault.serialize().entries.some((entry) => entry.type === "api_key" || entry.type === "password")).toBe(
+      false
+    );
+  });
+
   it("keeps a warmed 2 KB local scan under one millisecond", () => {
     const prompt = "Summarize this project update and list its open questions. ".repeat(38);
     scanText(prompt, DEFAULT_POLICY);
