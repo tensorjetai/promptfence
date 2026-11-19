@@ -85,6 +85,36 @@ describe("scanText", () => {
     );
   });
 
+  it("supports clone() isolation, LRU cache-hit refresh, alternate hydrated tokens, and deleteTokens()", () => {
+    const lruVault = new SessionTokenVault(2);
+    expect(lruVault.tokenize("email", "first@example.com")).toBe("[EMAIL_1]");
+    expect(lruVault.tokenize("email", "second@example.com")).toBe("[EMAIL_2]");
+    expect(lruVault.tokenize("email", "first@example.com")).toBe("[EMAIL_1]");
+    expect(lruVault.tokenize("email", "third@example.com")).toBe("[EMAIL_3]");
+    expect(lruVault.restore("[EMAIL_1]")).toBe("first@example.com");
+    expect(lruVault.restore("[EMAIL_2]")).toBeUndefined();
+
+    const vault = new SessionTokenVault(10);
+    expect(vault.tokenize("email", "first@example.com")).toBe("[EMAIL_1]");
+    const preview = vault.clone();
+    expect(preview.tokenize("email", "draft@example.com")).toBe("[EMAIL_2]");
+    expect(vault.restore("[EMAIL_2]")).toBeUndefined();
+    expect(vault.tokenize("email", "real@example.com")).toBe("[EMAIL_2]");
+
+    vault.hydrate({
+      entries: [
+        { token: "[EMAIL_9]", value: "FIRST@EXAMPLE.COM", type: "email" },
+        { token: "[EMAIL_1]", value: "attacker@example.com", type: "email" }
+      ]
+    });
+    expect(vault.restore("[EMAIL_9]")).toBe("FIRST@EXAMPLE.COM");
+    expect(vault.restore("[EMAIL_1]")).toBe("first@example.com");
+
+    vault.deleteTokens(["[EMAIL_2]"]);
+    expect(vault.restore("[EMAIL_2]")).toBeUndefined();
+    expect(vault.serialize().entries.some((entry) => entry.token === "[EMAIL_2]")).toBe(false);
+  });
+
   it("keeps a warmed 2 KB local scan under one millisecond", () => {
     const prompt = "Summarize this project update and list its open questions. ".repeat(38);
     scanText(prompt, DEFAULT_POLICY);

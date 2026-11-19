@@ -31,7 +31,14 @@ export class SessionTokenVault {
     const category = CATEGORY_BY_TYPE[type] ?? type.toUpperCase();
     const key = `${category}:${normalizeValue(type, rawValue)}`;
     const existing = this.rawToToken.get(key);
-    if (existing) return existing;
+    if (existing) {
+      const entry = this.entries.get(key);
+      if (entry) {
+        this.entries.delete(key);
+        this.entries.set(key, entry);
+      }
+      return existing;
+    }
 
     const next = (this.counters.get(category) ?? 0) + 1;
     this.counters.set(category, next);
@@ -71,7 +78,13 @@ export class SessionTokenVault {
       const key = `${category}:${normalizeValue(entry.type, entry.value)}`;
       const existingToken = this.rawToToken.get(key);
       if (existingToken) {
-        this.bumpCounter(parsedCategory, parsedIndex);
+        if (!this.tokenToValue.has(entry.token)) {
+          this.tokenToValue.set(entry.token, entry.value);
+        }
+        this.bumpCounter(category, parsedIndex);
+        if (parsedCategory !== category) {
+          this.bumpCounter(parsedCategory, parsedIndex);
+        }
         continue;
       }
 
@@ -92,6 +105,42 @@ export class SessionTokenVault {
         this.bumpCounter(parsedCategory, parsedIndex);
       }
       this.evictOldestIfNeeded();
+    }
+  }
+
+  clone(): SessionTokenVault {
+    const copy = new SessionTokenVault(this.maxEntries);
+    for (const [key, token] of this.rawToToken) {
+      copy.rawToToken.set(key, token);
+    }
+    for (const [token, value] of this.tokenToValue) {
+      copy.tokenToValue.set(token, value);
+    }
+    for (const [key, entry] of this.entries) {
+      copy.entries.set(key, { ...entry });
+    }
+    for (const [category, count] of this.counters) {
+      copy.counters.set(category, count);
+    }
+    return copy;
+  }
+
+  deleteTokens(tokens: Iterable<string>): void {
+    const targetSet = new Set(tokens);
+    if (targetSet.size === 0) return;
+
+    for (const token of targetSet) {
+      this.tokenToValue.delete(token);
+    }
+    for (const [key, token] of this.rawToToken) {
+      if (targetSet.has(token)) {
+        this.rawToToken.delete(key);
+      }
+    }
+    for (const [key, entry] of this.entries) {
+      if (targetSet.has(entry.token)) {
+        this.entries.delete(key);
+      }
     }
   }
 
