@@ -2,17 +2,17 @@ export const SUPPORTED_AI_TOOLS = [
   {
     id: "chatgpt",
     label: "ChatGPT",
-    domains: ["chatgpt.com", "chat.openai.com"]
+    domains: ["chatgpt.com", "chat.openai.com", "platform.openai.com"]
   },
   {
     id: "claude",
     label: "Claude",
-    domains: ["claude.ai"]
+    domains: ["claude.ai", "platform.claude.com", "console.anthropic.com"]
   },
   {
     id: "gemini",
     label: "Gemini",
-    domains: ["gemini.google.com"]
+    domains: ["gemini.google.com", "aistudio.google.com", "notebooklm.google.com"]
   },
   {
     id: "perplexity",
@@ -22,7 +22,7 @@ export const SUPPORTED_AI_TOOLS = [
   {
     id: "copilot",
     label: "Microsoft Copilot",
-    domains: ["copilot.microsoft.com"]
+    domains: ["copilot.microsoft.com", "copilot.cloud.microsoft", "m365.cloud.microsoft"]
   },
   {
     id: "grok",
@@ -47,7 +47,7 @@ export const SUPPORTED_AI_TOOLS = [
   {
     id: "meta",
     label: "Meta AI",
-    domains: ["meta.ai"]
+    domains: ["meta.ai", "www.meta.ai"]
   },
   {
     id: "you",
