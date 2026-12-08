@@ -243,11 +243,7 @@ export interface TeamAlertWebhookRecord extends TeamAlertWebhookConfig {
   webhookUrl: string;
 }
 
-export type PolicyTemplateId =
-  | "saas_engineering"
-  | "healthcare_hipaa"
-  | "financial_accounting"
-  | "legal_advisory";
+export type PolicyTemplateId = "saas_engineering" | "healthcare_hipaa" | "financial_accounting" | "legal_advisory";
 
 export interface PolicyTemplate {
   id: PolicyTemplateId;

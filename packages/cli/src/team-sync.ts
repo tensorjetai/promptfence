@@ -82,17 +82,12 @@ export function parseSyncArgs(args: string[]): { token?: string; url?: string; p
   return { token: token?.trim(), url: url?.trim(), projectDir };
 }
 
-export async function runSync(
-  args: string[] = process.argv.slice(2),
-  fetchFn: typeof fetch = fetch
-): Promise<number> {
+export async function runSync(args: string[] = process.argv.slice(2), fetchFn: typeof fetch = fetch): Promise<number> {
   const parsed = parseSyncArgs(args);
   const existing = findTeamCredentials(parsed.projectDir);
   const token = parsed.token || existing?.token;
   if (!token) {
-    process.stderr.write(
-      "Missing team token. Pass `--token <install-token>` from PromptFence Dashboard -> Users.\n"
-    );
+    process.stderr.write("Missing team token. Pass `--token <install-token>` from PromptFence Dashboard -> Users.\n");
     return 1;
   }
 
