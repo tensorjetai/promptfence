@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { DEFAULT_POLICY, decidePolicy, scanText, SECRET_FINDING_TYPES } from "@promptfence/scanner";
 import type { FindingType, PolicyPreset, TeamPolicy } from "@promptfence/shared";
+import { reportCliBlockEvent } from "./team-sync";
 
 interface HookConfig {
   preset?: PolicyPreset;
@@ -95,6 +96,12 @@ export async function runHook(args: string[] = process.argv.slice(2)): Promise<n
         const message = `PromptFence ${severity}blocked ${labels}. Remove or mask the value, then retry.`;
         writeCursorResponse(result, message);
         process.stderr.write(`${message}\n`);
+        await reportCliBlockEvent({
+          surface: "cli.cursor",
+          findingTypes: result.findingTypes,
+          severity: result.severity,
+          fingerprintInput: raw
+        });
         return 2;
       }
     }
@@ -108,6 +115,12 @@ export async function runHook(args: string[] = process.argv.slice(2)): Promise<n
     const message = `PromptFence ${severity}blocked ${labels}. Remove or mask the value, then retry.`;
     if (cursorMode) writeCursorResponse(result, message);
     process.stderr.write(`${message}\n`);
+    await reportCliBlockEvent({
+      surface: args.includes("--staged") ? "cli.git-pre-commit" : cursorMode ? "cli.cursor" : "cli.claude-code",
+      findingTypes: result.findingTypes,
+      severity: result.severity,
+      fingerprintInput: labels
+    });
     return 2;
   } catch {
     if (cursorMode) {

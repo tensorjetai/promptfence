@@ -222,3 +222,94 @@ export interface TeamSummary {
   role: "owner" | "admin" | "member";
   createdAt: string;
 }
+
+export type AlertWebhookFormat = "slack" | "teams" | "json";
+export type AlertTriggerAction = "block" | "send_anyway";
+
+export interface TeamAlertWebhookConfig {
+  id: string;
+  teamId: string;
+  enabled: boolean;
+  format: AlertWebhookFormat;
+  webhookUrlPreview: string;
+  hasWebhookUrl: boolean;
+  triggerActions: AlertTriggerAction[];
+  lastTriggeredAt: string | null;
+  lastStatus: string | null;
+  updatedAt: string;
+}
+
+export interface TeamAlertWebhookRecord extends TeamAlertWebhookConfig {
+  webhookUrl: string;
+}
+
+export type PolicyTemplateId =
+  | "saas_engineering"
+  | "healthcare_hipaa"
+  | "financial_accounting"
+  | "legal_advisory";
+
+export interface PolicyTemplate {
+  id: PolicyTemplateId;
+  label: string;
+  industry: string;
+  preset: PolicyPreset;
+  allowSendAnyway: boolean;
+  description: string;
+  customTerms: readonly string[];
+}
+
+export type ComplianceWindowDays = 7 | 30 | 90 | "all";
+
+export interface ComplianceControlCheck {
+  framework: string;
+  controlId: string;
+  title: string;
+  status: "enforced" | "partial";
+  evidence: string;
+}
+
+export interface ComplianceSurfaceSummary {
+  surface: string;
+  channel: "browser" | "cli";
+  events: number;
+  blocked: number;
+  redacted: number;
+}
+
+export interface ComplianceReport {
+  teamId: string;
+  teamName: string;
+  planLabel: string;
+  generatedAt: string;
+  windowDays: ComplianceWindowDays;
+  summary: {
+    scanned: number;
+    risky: number;
+    blocked: number;
+    redacted: number;
+    warned: number;
+    overrides: number;
+    secretsStopped: number;
+    piiProtected: number;
+    cliEvents: number;
+    browserEvents: number;
+    activeEndpoints: number;
+    idleEndpoints: number;
+    staleEndpoints: number;
+    revokedEndpoints: number;
+    memberCount: number;
+  };
+  policyPosture: {
+    preset: PolicyPreset;
+    allowSendAnyway: boolean;
+    storeRawPrompts: boolean;
+    customTermCount: number;
+    toolDomainCount: number;
+    alertWebhookEnabled: boolean;
+    alertWebhookFormat: AlertWebhookFormat | null;
+  };
+  topFindingTypes: Array<{ type: FindingType; label: string; count: number }>;
+  surfaces: ComplianceSurfaceSummary[];
+  controls: ComplianceControlCheck[];
+}

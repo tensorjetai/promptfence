@@ -192,7 +192,7 @@ export const DETECTORS: Detector[] = [
     severity: "medium",
     replacement: "[ADDRESS]",
     pattern:
-      /\b\d{1,6}\s+[A-Z0-9.'-]+(?:\s+[A-Z0-9.'-]+){0,4}\s+(?:street|st\.?|avenue|ave\.?|road|rd\.?|boulevard|blvd\.?|lane|ln\.?|drive|dr\.?|court|ct\.?|way|place|pl\.?|terrace|ter\.?)\b/gi
+      /\b\d{1,6}\s+[A-Z0-9.'-]+(?:\s+[A-Z0-9.'-]+){0,4}\s+(?:street|st\.?|avenue|ave\.?|road|rd\.?|boulevard|blvd\.?|lane|ln\.?|drive|dr\.?|court|ct\.?|way|place|pl\.?|terrace|ter\.?|parkway|pkwy\.?|circle|cir\.?|highway|hwy\.?|trail|trl\.?|crescent|cres\.?|plaza|plz\.?|mall)\b/gi
   },
   {
     type: "physical_address",
@@ -435,7 +435,7 @@ export const DETECTORS: Detector[] = [
     type: "database_url",
     severity: "critical",
     replacement: "[DATABASE_URL]",
-    pattern: /\bjdbc:(?:postgresql|mysql|mariadb|sqlserver):\/\/[^\s"'`<>]+/gi,
+    pattern: /\bjdbc:(?:postgresql|mysql|mariadb|sqlserver):\/\/[^\s"',`<>]+/gi,
     validate: hasJdbcSecretPassword
   },
   {
@@ -451,7 +451,7 @@ export const DETECTORS: Detector[] = [
     severity: "critical",
     replacement: "[DATABASE_URL]",
     pattern:
-      /\b(?:postgres|postgresql|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|mssql|sqlserver|amqp|amqps):\/\/[^\s"'`<>]+/gi,
+      /\b(?:postgres|postgresql|mysql|mariadb|mongodb(?:\+srv)?|redis|rediss|mssql|sqlserver|amqp|amqps):\/\/[^\s"',`<>]+/gi,
     validate: hasEmbeddedDatabasePassword
   }
 ];

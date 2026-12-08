@@ -227,6 +227,26 @@ describe("scanText", () => {
     expect(result.redactedText).toContain("[ADDRESS]");
   });
 
+  it("detects extended street suffixes in physical addresses", () => {
+    const result = scanText(
+      "Offices: 1600 Amphitheatre Pkwy, 111 Monument Cir, 800 Nicollet Mall, and 450 Bayshore Highway.",
+      DEFAULT_POLICY
+    );
+
+    expect(result.findings.filter((finding) => finding.type === "physical_address")).toHaveLength(4);
+    expect(result.redactedText).toBe("Offices: [ADDRESS], [ADDRESS], [ADDRESS], and [ADDRESS].");
+  });
+
+  it("stops database_url matching at CSV comma boundaries", () => {
+    const result = scanText(
+      "ACC-1,postgres://billing_svc:x9K2mP7qR4vW@pg.internal:5432/ledger,Pending\nACC-2,redis://:r7K3pM9qV2wZ@cache.internal:6379,Active",
+      DEFAULT_POLICY
+    );
+
+    expect(result.findings.filter((finding) => finding.type === "database_url")).toHaveLength(2);
+    expect(result.redactedText).toBe("ACC-1,[DATABASE_URL],Pending\nACC-2,[DATABASE_URL],Active");
+  });
+
   it("detects structured geographic identifiers below state level", () => {
     const result = scanText(
       [

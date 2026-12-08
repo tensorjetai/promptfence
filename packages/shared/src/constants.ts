@@ -114,3 +114,42 @@ export const FINDING_LABELS = {
   accounting_data: "Accounting data",
   file_upload: "File upload"
 } as const;
+
+export const TEAM_POLICY_TEMPLATES = [
+  {
+    id: "saas_engineering",
+    label: "SaaS & Engineering",
+    industry: "Software & cloud engineering",
+    preset: "balanced",
+    allowSendAnyway: false,
+    description: "Strict credential blocks with custom internal service names and deployment markers.",
+    customTerms: ["prod-db-primary", "internal-admin-token", "staging-vpc", "customer-tenant-dump"]
+  },
+  {
+    id: "healthcare_hipaa",
+    label: "Healthcare / HIPAA",
+    industry: "Healthcare & clinical operations",
+    preset: "strict",
+    allowSendAnyway: false,
+    description: "Zero overrides on protected health records, MRNs, claims, and patient intake fields.",
+    customTerms: ["patient_mrn", "icd10_diagnosis", "hipaa_phi", "claim_subscriber_id", "clinical_intake"]
+  },
+  {
+    id: "financial_accounting",
+    label: "Financial & Accounting",
+    industry: "Accounting, tax & advisory",
+    preset: "strict",
+    allowSendAnyway: false,
+    description: "Locks banking, tax IDs, ledger exports, and client portfolio identifiers before upload.",
+    customTerms: ["ein_filing", "wire_routing", "audit_workpaper", "gl_trial_balance", "portfolio_nav"]
+  },
+  {
+    id: "legal_advisory",
+    label: "Legal & Advisory",
+    industry: "Legal & professional services",
+    preset: "balanced",
+    allowSendAnyway: false,
+    description: "Masks client PII while preventing disclosure of privileged matter names and M&A codewords.",
+    customTerms: ["privileged_attorney_client", "project_meridian_ma", "settlement_schedule", "nda_counterparty"]
+  }
+] as const;
