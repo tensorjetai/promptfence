@@ -1,6 +1,6 @@
 {
   "name": "promptfence",
-  "version": "1.0.1",
+  "version": "1.1.1",
   "description": "Local PromptFence hooks and repository configuration auditing for AI coding agents and git.",
   "license": "Apache-2.0",
   "homepage": "https://promptfence.tensorjetai.com",
